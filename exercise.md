@@ -207,8 +207,9 @@ use the **same** names, so a grep of your code must match:
 - **Language of the message body:** a **plain string** (no JSON schema beyond
   the envelope) — the TP1 "JSON + XML content negotiation" (Step 4 bonus of
   TP1) is **not** part of this TP.
-- **Error JSON shape:** identical to TP1 (`timestamp`, `status`, `error`,
-  `message`, optional `fields`). Every status and its trigger:
+- **Errors:** **problem details**, as in TP1 (RFC 9457,
+  `application/problem+json`: `title`, `status`, `detail`, `instance`,
+  optional `fields`). Every status and its trigger:
   [Appendix E](#appendix-e--status-codes).
 - **Rebuild after every Java change:** in the TP1 repo,
   `docker compose up -d --build listings-api` (the container runs the image
@@ -445,8 +446,8 @@ flowchart TD
      (else 422), `inReplyTo` exists and belongs to the same listing (else 422),
      listing exists (else TP1 `ResourceNotFoundException`). The blank body
      is a DTO constraint (`@NotBlank`, TP1's 422); the other two rules need
-     the database: throw your own exception and map it to a 422 with the
-     same JSON shape (`fields`) in `GlobalExceptionHandler`
+     the database: throw your own exception and map it to a 422 problem
+     detail (with a `fields` member, like TP1's) in `GlobalExceptionHandler`
    - **generates** a `messageId` via `UUID.randomUUID().toString()`
    - **persists** the row (`status=SENT`, `sentAt=now`), **committed**
      before the publish (do not put `send` in one transaction)
@@ -787,7 +788,7 @@ flowchart TD
 ## Step 6 — Broker down: the API survives and returns 503   CORE
 
 **Outcome** — When the **broker is down**, a `POST /listings/{id}/messages`
-**fails fast** with a **clean 503** (TP1 JSON shape, no stack trace), the **REST
+**fails fast** with a **clean 503** (a problem detail, as in TP1; no stack trace), the **REST
 read** endpoints **keep working** (TP1's listing CRUD is **decoupled** from the
 broker), and the app **does not restart**. When the broker **comes back**, the
 `202` works again and **backlogged** messages in the **durable** queue
@@ -803,7 +804,7 @@ fast 503 ("retry later"), and everything that does not need it keeps working.
 flowchart TD
     subgraph down["broker stopped"]
         w(["POST /messages"]) --> s["<b>MessageService.send</b> · item 2<br/><i>convertAndSend fails: AmqpException<br/>delete the row</i>"]
-        s --> b["<b>BrokerUnavailableException</b> · item 1"] --> h["<b>GlobalExceptionHandler</b> · item 4"] --> e503["503<br/><i>TP1 JSON shape, a few seconds (item 3)</i>"]
+        s --> b["<b>BrokerUnavailableException</b> · item 1"] --> h["<b>GlobalExceptionHandler</b> · item 4"] --> e503["503<br/><i>problem detail, a few seconds (item 3)</i>"]
         r(["GET /listings<br/>GET /actuator/health/liveness"]) --> ok["200<br/><i>no broker on this path</i>"]
     end
     down -- "broker restarted" --> back["202 again<br/><i>the durable queue drains → DELIVERED</i>"]
@@ -845,11 +846,12 @@ flowchart TD
    broker stops would hang for a minute before failing.
 
 4. **In TP1's existing `GlobalExceptionHandler`**, **add** one handler for
-   `BrokerUnavailableException` that answers **503** with TP1's JSON shape
-   (`timestamp`, `status`, `error`, `message`; **no** `fields`), the content
-   type set to JSON like the others.
+   `BrokerUnavailableException` that returns a `ProblemDetail` with the
+   status **503** and the exception's message as `detail` (**no** `fields`),
+   like the 404 handler of TP1 Step 2b.
    → 503 tells the client the failure is temporary and on the server side;
-   keeping TP1's JSON shape keeps one error format for the whole API.
+   a problem detail keeps one error format for the whole API. Without the
+   handler, the exception reaches the catch-all and the client gets a 500.
 
 5. **Run the drill** (the Proof checks below) to prove it.
    → A failure path is only proven by causing the failure: stop the broker
@@ -863,7 +865,7 @@ must hold:
 | # | Scenario | Expected |
 |---|---|---|
 | 6.1 | With the broker **up**, `POST /listings/{id}/messages` | **202** with `status=SENT` (the Step 3a contract is **unchanged** in the happy path) |
-| 6.2 | `docker compose stop rabbitmq` (broker container **stopped**; **API stays up**), then `POST /listings/{id}/messages` | **`503`**, body in the **TP1 JSON shape** (`timestamp`, `status`, `error`, `message`), the `message` field **mentions** the broker (e.g. `"rabbitmq not reachable — check docker compose / RABBITMQ_HOST / RABBITMQ_PORT"`); **not** 500, **not** a stack trace |
+| 6.2 | `docker compose stop rabbitmq` (broker container **stopped**; **API stays up**), then `POST /listings/{id}/messages` | **`503`**, body is a **problem detail** (`application/problem+json`: `title`, `status`, `detail`, `instance`), the `detail` **mentions** the broker (e.g. `"rabbitmq not reachable — check docker compose / RABBITMQ_HOST / RABBITMQ_PORT"`); **not** 500, **not** a stack trace |
 | 6.3 | **Any other** TP1 endpoint during the outage (e.g. `GET /listings`, `GET /listings/{id}`, the TP1 register/CRUD) | **200** — the **HTTP read** path is **not** affected by the broker outage (TP1's business endpoints are **decoupled** from the broker) |
 | 6.4 | `GET /actuator/health/liveness` during the outage | **200**: the app is **alive**. The aggregate `GET /actuator/health` is **503** (`DOWN`): Spring Boot includes a `rabbit` health indicator, and a dependency is down. Both answers are correct — they answer different questions |
 | 6.5 | `docker compose start rabbitmq` → wait for `healthy` | `POST /listings/{id}/messages` → **202** again (the connection factory reconnects; no code change, no app restart) |
@@ -889,7 +891,7 @@ must hold:
 <details>
 <summary><strong>If you are stuck</strong></summary>
 
-- The **exception to throw** is the **new** `BrokerUnavailableException`, **runtime** (not `AmqpException`). The `@ExceptionHandler` returns **503**, **not** 500 — and the **JSON shape** is **exactly** TP1's existing handler shape.
+- The **exception to throw** is the **new** `BrokerUnavailableException`, **runtime** (not `AmqpException`). The `@ExceptionHandler` returns **503**, **not** 500 — and the body is a **problem detail**, like every TP1 error.
 - A `500` with `AmqpIOException` in the message: your `catch` names `AmqpConnectException` only. Catch `AmqpException`.
 - `/actuator/health` at 503 during the drill is expected (the `rabbit` indicator); `/actuator/health/liveness` is the "is the app alive" probe. Reference: <https://docs.spring.io/spring-boot/4.1/reference/actuator/endpoints.html>
 - The 503 is a **real** contract, not a defensive one. In production, "broker down" is a **degradable** failure (queue and retry). This step is where your API **proves** it knows the **difference** from "the app crashed".
@@ -1367,6 +1369,6 @@ The new row compared to TP1 is **503**
 | **401** | Unauthenticated `POST /listings/{id}/messages` | Spring Security (TP1 — no change) |
 | **403** | (TP1 invariant) Non-owner writes are out of scope for this TP (no PUT on a listing you do not own) | Spring Security (TP1) |
 | **404** | `POST/GET /listings/{unknown-id}/*messages` (no such listing) | `ResourceNotFoundException` (TP1) |
-| **422** | **Self-message** (`from == to`); empty `body`; `inReplyTo` is not a known/visible message id on this listing; `inReplyTo` from a different thread | blank `body`: `@NotBlank` → `MethodArgumentNotValidException` → TP1 `GlobalExceptionHandler`; self-message and `inReplyTo`: your own exception from `MessageService`, mapped to a 422 with the same shape (`fields` map) |
-| **503** | **Broker unavailable** at publish time (Step 6) | any `AmqpException` from `RabbitTemplate` (in practice `AmqpIOException` / `AmqpConnectException`) → custom `BrokerUnavailableException` → **one** `@ExceptionHandler` returning the TP1 JSON shape **with status 503** and a useful message (example: `"rabbitmq not reachable — check docker compose / RABBITMQ_HOST / RABBITMQ_PORT"`) |
+| **422** | **Self-message** (`from == to`); empty `body`; `inReplyTo` is not a known/visible message id on this listing; `inReplyTo` from a different thread | blank `body`: `@NotBlank` → `MethodArgumentNotValidException` → TP1 `GlobalExceptionHandler`; self-message and `inReplyTo`: your own exception from `MessageService`, mapped to a 422 problem detail (`fields` member) |
+| **503** | **Broker unavailable** at publish time (Step 6) | any `AmqpException` from `RabbitTemplate` (in practice `AmqpIOException` / `AmqpConnectException`) → custom `BrokerUnavailableException` → **one** `@ExceptionHandler` returning a `ProblemDetail` **with status 503** and a useful `detail` (example: `"rabbitmq not reachable — check docker compose / RABBITMQ_HOST / RABBITMQ_PORT"`) |
 | **500** | (invariant) Unexpected error | TP1 `GlobalExceptionHandler` generic handler |

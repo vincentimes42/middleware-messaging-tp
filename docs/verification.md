@@ -9,8 +9,8 @@ is a clean **503**.
 > **Prerequisite:** TP1 is green and up on `http://localhost:8080`, with the
 > TP1 accounts `alice@test.org` (owner of listing `1`), `bob@test.org`
 > (buyer), and `carol@test.org` (non-participant), password `secret123`
-> (TP1 `docs/verification.md` §4 creates alice and bob; register carol the
-> same way).
+> (the TP1 Bruno folder `Setup - accounts` creates alice and bob; register
+> carol with the endpoint `POST /auth/register`).
 
 ## 1) Ports
 
@@ -55,13 +55,14 @@ print(q["name"], "| type", q["type"], "| ready", q["messages_ready"],
 publish() { curl -fsS -u $MQ -X POST "$MGMT/exchanges/%2F/listings.direct/publish" -H "$JSON" \
   -d "$(python3 -c 'import json,sys; print(json.dumps({"properties":{"delivery_mode":2},"routing_key":"listings.messages","payload":sys.argv[1],"payload_encoding":"string"}))' "$1")"; echo; }
 sql() { (cd "$TP1_DIR" && docker compose exec -T listings-postgres psql -U listings -d listings -c "$1"); }
+# (or read the table `message` in Adminer, TP1 stack: http://localhost:8082)
 ```
 
 ## 4) Listing 1 belongs to alice
 
 ```bash
 curl -fsS -u $SELLER "$API/listings/1" | python3 -m json.tool
-# if missing, create it as alice (TP1 Step 2):
+# if missing, create it as alice (TP1 Step 2a):
 # curl -fsS -u $SELLER -X POST "$API/listings" -H "$JSON" -d '{"title":"Bike","price":350,"category":"SPORTS"}'
 ```
 
@@ -189,7 +190,7 @@ sql "SELECT status, count(*) FROM message GROUP BY status"   # no SENT left
 BEFORE=$(sql "SELECT count(*) FROM message" | sed -n 3p)
 
 curl -s -w "\n-> HTTP %{http_code} in %{time_total}s\n" -u $BUYER -X POST "$API/listings/1/messages" \
-  -H "$JSON" -d '{"body":"still there?"}'                    # 503, TP1 JSON shape, a few seconds
+  -H "$JSON" -d '{"body":"still there?"}'                    # 503, problem detail, a few seconds
 AFTER=$(sql "SELECT count(*) FROM message" | sed -n 3p)
 echo "rows before=$BEFORE after=$AFTER (expect equal)"
 
