@@ -1,0 +1,17 @@
+meta {
+  name: Liveness - 200
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/actuator/health/liveness
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200: 6.4: the app is alive", function () {
+    expect(res.status).to.equal(200);
+  });
+}

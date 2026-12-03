@@ -61,9 +61,9 @@ spring:
 
 > **Why these values?** From inside the `listings-api` container, `localhost`
 > *is the container itself*. The broker is reachable by its **container
-> name** `rabbitmq` on its **internal** port **5672**. The host port `5673`
-> is only for *your* `curl` (management). Use `localhost:5673` when you test
-> with `curl` from the host.
+> name** `rabbitmq` on its **internal** port **5672**. The host ports are for
+> the host: `15673` for the management UI and the Bruno collection, `5673`
+> for an app started with `mvn spring-boot:run`.
 
 > **Two repos, two folders.** You cloned the TP1 repo (the Spring Boot app) and
 > this messaging repo **side by side** (any folder names). Set these once per
@@ -103,7 +103,11 @@ curl -fsS http://localhost:8080/actuator/health
 | `GET http://localhost:8080/listings/{id}/messages` | **new** — read the thread |
 | `http://localhost:15673` | **RabbitMQ management UI** (login: `listings` / `listings`) |
 
-A full per-step walkthrough (`curl` commands) is in
+The verification of each step is a folder of the **Bruno** collection of
+this repo (`bruno/`; install Bruno as in the TP1 README, "Verification
+tools"): open it, select the environment `local`, run
+`Setup - accounts and listing`, then the folder named in the `Verify` box.
+The folder of each step and the shell steps between folders are in
 [`docs/verification.md`](docs/verification.md).
 
 ### 4) Stop
@@ -149,9 +153,10 @@ messaging/
 ├── README.md
 ├── exercise.md
 ├── docker-compose.yml
+├── bruno/                 # Bruno collection: one folder per step
 └── docs/
     ├── primer.md
-    └── verification.md
+    └── verification.md    # start / stop, folder of each step, shell steps, crash drill
 
 springboot/  (your TP1 repo — you add the messaging package here)
 ├── pom.xml                              # + spring-boot-starter-amqp

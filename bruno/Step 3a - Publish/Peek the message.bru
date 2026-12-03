@@ -1,0 +1,40 @@
+meta {
+  name: Peek the message
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{mgmtUrl}}/queues/%2F/listings.messages/get
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+body:json {
+  {"count": 50, "ackmode": "ack_requeue_true", "encoding": "auto"}
+}
+
+script:post-response {
+  const m = res.body.map((x) => JSON.parse(x.payload)).find((e) => e.messageId === bru.getVar("messageId"));
+  if (m) bru.setVar("wireEnvelope", JSON.stringify(m));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the wire body is the envelope of Conventions, messageId of the 202", function () {
+    const e = JSON.parse(bru.getVar("wireEnvelope") || "{}");
+    expect(e.messageId).to.equal(bru.getVar("messageId"));
+    ["listingId", "fromUserId", "toUserId", "body", "sentAt"].forEach((k) => expect(e, k).to.have.property(k));
+  });
+}
+
+docs {
+  ackmode ack_requeue_true: the message goes back to the queue.
+}

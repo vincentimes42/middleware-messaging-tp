@@ -1,0 +1,27 @@
+meta {
+  name: Bob reads - DELIVERED
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // the consumer needs a moment
+  await bru.sleep(2000);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("delivered: one bad message did not block the queue", function () {
+    const row = res.body.find((m) => m.messageId === bru.getVar("afterPoisonId"));
+    expect(row, "no row with messageId " + bru.getVar("afterPoisonId")).to.exist;
+    expect(row.status).to.equal("DELIVERED");
+  });
+}

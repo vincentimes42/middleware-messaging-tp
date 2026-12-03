@@ -1,0 +1,30 @@
+meta {
+  name: Bob asks - 503
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "still there?"}
+}
+
+tests {
+  test("status code 503: 6.2", function () {
+    expect(res.status).to.equal(503);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+  test("detail mentions the broker", function () {
+    expect(res.body.detail).to.match(/rabbit|broker/i);
+  });
+  test("answers in a few seconds (6.7)", function () {
+    expect(res.getResponseTime()).to.be.below(10000);
+  });
+}

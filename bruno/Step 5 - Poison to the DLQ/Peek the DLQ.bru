@@ -1,0 +1,37 @@
+meta {
+  name: Peek the DLQ
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{mgmtUrl}}/queues/%2F/listings.messages.dlq/get
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+body:json {
+  {"count": 50, "ackmode": "ack_requeue_true", "encoding": "auto"}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the poison, x-death from listings.messages, reason rejected", function () {
+    const m = res.body.find((x) => x.payload === '{"oops":true}');
+    expect(m, "poison not in the DLQ").to.exist;
+    const d = m.properties.headers["x-death"][0];
+    expect(d.queue).to.equal("listings.messages");
+    expect(d.reason).to.equal("rejected");
+  });
+}
+
+docs {
+  `delivery_limit` instead of `rejected`: the poison parsed (Jackson ignores unknown properties) and failed later, after 3 redeliveries (Step 5, item 1).
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Bob asks - 202 PENDING
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "queued while down?"}
+}
+
+script:post-response {
+  bru.setVar("pendingId", res.body.messageId);
+}
+
+tests {
+  test("status code 202: not 503", function () {
+    expect(res.status).to.equal(202);
+  });
+  test("status PENDING", function () {
+    expect(res.body.status).to.equal("PENDING");
+  });
+  test("a fresh UUID", function () {
+    expect(res.body.messageId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(res.body.messageId).to.not.equal(bru.getVar("messageId"));
+  });
+}

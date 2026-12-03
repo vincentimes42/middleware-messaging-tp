@@ -1,0 +1,20 @@
+meta {
+  name: Bob again - same turns
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("GET is idempotent", function () {
+    expect(JSON.stringify(res.body)).to.equal(bru.getVar("bobThread"));
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Register alice
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email": "{{alice}}", "username": "alice", "password": "{{password}}"}
+}
+
+tests {
+  test("status code 201 (created) or 409 (already registered)", function () {
+    expect([201, 409]).to.include(res.status);
+  });
+}

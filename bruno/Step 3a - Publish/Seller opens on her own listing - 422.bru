@@ -1,0 +1,29 @@
+meta {
+  name: Seller opens on her own listing - 422
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{alice}}
+  password: {{password}}
+}
+
+body:json {
+  {"body": "to myself"}
+}
+
+tests {
+  test("status code 422: from == to", function () {
+    expect(res.status).to.equal(422);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+}

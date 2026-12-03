@@ -1,0 +1,27 @@
+meta {
+  name: Unknown inReplyTo - 422
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "hi", "inReplyTo": "00000000-0000-0000-0000-000000000000"}
+}
+
+tests {
+  test("status code 422", function () {
+    expect(res.status).to.equal(422);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+  test("fields names inReplyTo", function () {
+    expect(res.body.fields).to.have.property("inReplyTo");
+  });
+}

@@ -1,0 +1,12 @@
+meta {
+  name: Step 3a - Publish
+  seq: 4
+}
+
+docs {
+  Step 3a: bob (the buyer) opens a conversation on alice's listing; with no
+  consumer yet, the broker holds the message. Run `Setup - accounts and
+  listing` first. In Adminer, table `message`: the row `messageId` is `SENT`.
+  `Peek the message` copies the wire body into `wireEnvelope` (Steps 4 and 7
+  re-publish it).
+}

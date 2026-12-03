@@ -1,0 +1,30 @@
+meta {
+  name: Alice replies - 202
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{alice}}
+  password: {{password}}
+}
+
+body:json {
+  {"body": "Yes, a little", "inReplyTo": "{{askId}}"}
+}
+
+script:post-response {
+  bru.setVar("replyId", res.body.messageId);
+}
+
+tests {
+  test("status code 202", function () {
+    expect(res.status).to.equal(202);
+  });
+}

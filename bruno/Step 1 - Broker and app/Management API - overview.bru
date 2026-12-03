@@ -1,0 +1,25 @@
+meta {
+  name: Management API - overview
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{mgmtUrl}}/overview
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a RabbitMQ version", function () {
+    expect(res.body.rabbitmq_version).to.be.a("string");
+  });
+}

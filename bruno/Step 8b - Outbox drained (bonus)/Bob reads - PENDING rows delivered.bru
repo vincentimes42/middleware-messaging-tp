@@ -1,0 +1,25 @@
+meta {
+  name: Bob reads - PENDING rows delivered
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the PENDING row is now DELIVERED", function () {
+    const row = res.body.find((m) => m.messageId === bru.getVar("pendingId"));
+    expect(row, "no row with messageId " + bru.getVar("pendingId")).to.exist;
+    expect(row.status).to.equal("DELIVERED");
+  });
+  test("no PENDING row left", function () {
+    expect(res.body.filter((m) => m.status === "PENDING")).to.eql([]);
+  });
+}

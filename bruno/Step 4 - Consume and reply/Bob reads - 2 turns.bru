@@ -1,0 +1,26 @@
+meta {
+  name: Bob reads - 2 turns
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // the consumer needs a moment
+  await bru.sleep(2000);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("his question and alice's reply, ascending sentAt", function () {
+    const ids = res.body.map((m) => m.messageId).filter((id) => [bru.getVar("askId"), bru.getVar("replyId")].includes(id));
+    expect(ids).to.eql([bru.getVar("askId"), bru.getVar("replyId")]);
+  });
+}

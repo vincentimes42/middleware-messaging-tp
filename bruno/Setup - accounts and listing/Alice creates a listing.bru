@@ -1,0 +1,30 @@
+meta {
+  name: Alice creates a listing
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{alice}}
+  password: {{password}}
+}
+
+body:json {
+  {"title": "Bike", "price": 350, "category": "SPORTS"}
+}
+
+script:post-response {
+  bru.setVar("listingId", res.body.id);
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+}

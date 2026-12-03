@@ -21,13 +21,14 @@ There is **one new service**: the **RabbitMQ** broker (management UI on port
 
 **Validation method (the contract):** each step's **`Expected behavior`** is
 the contract. Its **`Verify`** section (Step 9: **`Final checks`**) is the
-definition of done: one section of [`docs/verification.md`](docs/verification.md)
-to run (`curl` on the REST endpoint and the RabbitMQ **management API**, `psql`
-on the `message` table, `grep` of your Java), plus the few checks the contract
-cannot show. Java tests are optional and not part of the deliverable. The
+definition of done: one folder of the **Bruno** collection of this repo
+(`bruno/`: the REST endpoint and the RabbitMQ **management API**) to run,
+plus the few checks the contract cannot show (the `message` table in
+**Adminer**, a log line, a `grep` of your Java). Java tests are optional and not part of the deliverable. The
 **code** lives in **your Spring Boot (TP1) repo** (a new
 `com.app.listings.messaging` package); **this repo** (`messaging/`) only owns
-the statement, the broker compose, and the verification commands.
+the statement, the broker compose, and the verification (Bruno collection,
+[`docs/verification.md`](docs/verification.md)).
 
 New to message queues or AMQP? Read [`docs/primer.md`](docs/primer.md) first
 (5 minutes).
@@ -44,9 +45,9 @@ New to message queues or AMQP? Read [`docs/primer.md`](docs/primer.md) first
 | **Why this step** | the concept taught and the real problem it solves |
 | **How it fits** | where the message goes (API, broker, queue, consumer, database) and which part you change |
 | **Build it** | the changes, grouped when the step is long, in order; the `→` line under each item says what breaks without it |
-| **Checkpoint** | a quick call to confirm a group works before starting the next one |
+| **Checkpoint** | a quick request or table read to confirm a group works before starting the next one |
 | **Expected behavior** | the contract: statuses, queue counters, rows, rules |
-| **Verify** | the definition of done: the [`docs/verification.md`](docs/verification.md) section to run, plus the checks the contract cannot show |
+| **Verify** | the definition of done: the Bruno folder to run ([`docs/verification.md` §3](docs/verification.md)), plus the checks the contract cannot show |
 | **If you are stuck** | folded: open it only when blocked; pointers to the class, annotation, or documentation |
 
 ---
@@ -267,7 +268,7 @@ flowchart LR
 
 ### Verify
 
-- [ ] [`docs/verification.md` §5](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 1 - Broker and app` (after `Setup - accounts and listing`): every test is green
 - [ ] `cd "$TP1_DIR" && mvn clean verify` → **BUILD SUCCESS**
 
 <details>
@@ -276,7 +277,7 @@ flowchart LR
 - If `rabbitmq` is **restarting / unhealthy** → run `docker compose -f <compose> logs rabbitmq` (the broker persists to the named volume `rabbit-data`; `docker compose down -v` **wipes** it).
 - If the app **fails to start** because it cannot find the broker → check that `RABBITMQ_HOST=rabbitmq` and `RABBITMQ_PORT=5672` are set in the **TP1 repo's** `docker-compose.yml` (README §0, edit c). From inside the container, the broker is `rabbitmq:5672` (the **internal** port), **not** `localhost:5673` (the **host** port).
 - Boot order: **broker first** (README §1 → §2). If the app boots first, it will retry — it will still find the broker, but the clean sequence is RabbitMQ → app.
-- Exact commands: [`docs/verification.md` §5](docs/verification.md) (broker health + app actuator).
+- Start order and the folder of each step: [`docs/verification.md` §2-§3](docs/verification.md).
 
 </details>
 
@@ -344,9 +345,10 @@ flowchart TD
    its binding.
 
 3. **Restart** the app (`docker compose restart listings-api`), **open a
-   first broker connection** (`curl -s localhost:8080/actuator/health`: its
-   `rabbit` indicator connects), then **verify** the two queues, two
-   exchanges, and two bindings in the management UI (or via `curl`, §6).
+   first broker connection** (`GET /actuator/health`, the first request of
+   the Bruno folder `Step 2 - Topology`: its `rabbit` indicator connects),
+   then **verify** the two queues, two exchanges, and two bindings (the rest
+   of the folder, or the management UI).
    → The declarations run when the app opens its first broker connection,
    and Spring AMQP connects lazily: until Step 4 adds a listener (which
    connects at startup), nothing connects at boot, and the topology is not
@@ -367,7 +369,7 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §6](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 2 - Topology`: every test is green, also after `docker compose restart rabbitmq` ([`docs/verification.md` §4](docs/verification.md))
 - [ ] `grep -n "@Bean" src/main/java/com/app/listings/messaging/config/RabbitConfig.java` — the six topology beans (plus the `RabbitTemplate` of item 2) are **declared in code**, none drawn in the UI
 
 <details>
@@ -431,9 +433,9 @@ flowchart TD
    → Looking a row up by the producer's id (not the database id) is what the
    consumer needs to update the right row.
 
-> **Checkpoint** — rebuild; the app starts and
-> `docker compose exec listings-postgres psql -U listings -d listings -c '\d message'`
-> shows the table with its unique `message_id`.
+> **Checkpoint** — rebuild; the app starts and Adminer (TP1 stack,
+> <http://localhost:8082>), table `message`, *Show structure*, lists the
+> columns, with a unique index on `message_id`.
 
 **B. Producer — the rules and the publish**
 
@@ -516,7 +518,8 @@ flowchart LR
 
 ### Verify
 
-- [ ] [`docs/verification.md` §7a](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 3a - Publish`, before Step 4 (no consumer yet): every test is green
+- [ ] Adminer, table `message`: the row whose `message_id` is the `messageId` of the 202 is `SENT`, with the right `from_user_id` / `to_user_id`
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -569,7 +572,7 @@ A non-participant GET returns **`200 []`**, **not 403** — the thread is not
 
 ### Verify
 
-- [ ] [`docs/verification.md` §7b](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 3b - Read the thread`: every test is green
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -662,16 +665,16 @@ flowchart TD
 ### Expected behavior
 
 - **`consumers = 1`** on `listings.messages` (with the app up).
-- **After a buyer `POST` (Step 3a)**, within ~2 s, `psql SELECT status FROM
-  message WHERE message_id='<that-uuid>'` → `DELIVERED` (the consumer **did**
-  process it).
+- **After a buyer `POST` (Step 3a)**, within ~2 s, the row of that
+  `messageId` is `DELIVERED` (table `message`, and its `status` in the
+  `GET`): the consumer **did** process it.
 - **The seller replies** to the buyer's message (`POST` with `inReplyTo =
   <buyer's messageId>`): the **buyer's** `GET` now returns **2 rows** (their
   question + the seller's reply), ascending `sentAt`. Each row's `status`
   reflects its own delivery state.
 - **`messageId` duplication** (the same wire message delivered **twice**):
-  `psql SELECT count(*) FROM message WHERE message_id='<dup>'` → **1**, **not**
-  2. The **unique** `message_id` + **upsert** logic is doing its job.
+  still **one** row for that `message_id`, **not** two. The **unique**
+  `message_id` + **upsert** logic is doing its job.
 - **Business cases** (a buyer that no longer exists, an orphan `inReplyTo`) —
   `docker compose logs listings-api` shows **`log.warn`**, **no stack
   trace** (the listener chose to skip and the ack is safe).
@@ -682,8 +685,8 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §8](docs/verification.md): every result matches *Expected behavior*
-- [ ] **Duplicate delivery**: from the **management UI**, **re-publish** the **exact same** JSON body to routing key `listings.messages` → `count(*)` for that `message_id` stays **1**
+- [ ] Bruno, folder `Step 4 - Consume and reply`: every test is green (the duplicate delivery re-publishes the **exact same** JSON body to routing key `listings.messages`, and the `message_id` keeps **one** row)
+- [ ] The log lines of [`docs/verification.md` §5](docs/verification.md): a `log.warn` for a skipped case, no stack trace
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -694,7 +697,7 @@ flowchart TD
 - The **`deliveredAt`** column must be **nullable** — the row exists in `SENT` state (without a timestamp) before the consumer touches it.
 - **Do NOT `throw`** for **known** business cases: return normally, the message is acknowledged and removed (that is the warn-and-skip rule). **DO let unexpected errors bubble**: requeue + `x-delivery-limit` send them to the DLQ after 3 attempts.
 - Reference: <https://docs.spring.io/spring-amqp/reference/4.1/amqp/receiving-messages/async-annotation-driven.html>
-- The reply round-trip walk: [`docs/verification.md` §8](docs/verification.md).
+- The reply round-trip: the requests `Bob asks`, `Alice replies`, `Bob reads - 2 turns` of the folder.
 
 </details>
 
@@ -769,8 +772,8 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §9](docs/verification.md) (publish the poison, read both queues, peek the DLQ): every result matches *Expected behavior*
-- [ ] A **new legitimate** `POST /listings/1/messages` still `202`s and `DELIVERED`s within 2 s (the queue is **not stuck**)
+- [ ] Bruno, folder `Step 5 - Poison to the DLQ` (publish the poison, read both queues, peek the DLQ, then a legitimate message `DELIVERED` within 2 s): every test is green
+- [ ] `grep -c "unknown delivery tag"` on the API log → **0** ([`docs/verification.md` §5](docs/verification.md))
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -885,8 +888,7 @@ must hold:
 
 ### Verify
 
-- [ ] [`docs/verification.md` §10](docs/verification.md) (stop → 503 → start → 202 → drain): rows 6.1 to 6.7 all hold
-- [ ] The 503 `POST` answers in a few seconds (`curl -w "%{time_total}"` well under 60 s), and leaves **no** new row in `message`
+- [ ] Bruno, folders `Step 6 - Broker down` (broker stopped), `Step 6 - Broker back`, `Step 6 - Backlog survives a restart`, with the shell steps of [`docs/verification.md` §6](docs/verification.md): every test is green, rows 6.1 to 6.7 (the 503 answers in a few seconds and leaves **no** new row)
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -897,7 +899,7 @@ must hold:
 - The 503 is a **real** contract, not a defensive one. In production, "broker down" is a **degradable** failure (queue and retry). This step is where your API **proves** it knows the **difference** from "the app crashed".
 - **`messageId` is generated on the producer side** (Step 3a). During the outage, **nothing** is published, so there is **no** `messageId` to replay. Each new `202` (after restart) uses a **fresh** UUID.
 - The **drain step** relies on Step 2's **durable** queue + Step 4's **`@RabbitListener` reconnect** (Spring AMQP does this **for** you via a `CachingConnectionFactory`).
-- Full stop→503→start→202 walk: [`docs/verification.md` §10](docs/verification.md).
+- Full stop→503→start→202 walk: [`docs/verification.md` §6](docs/verification.md).
 
 </details>
 
@@ -944,12 +946,13 @@ sequenceDiagram
    → The broker sets this flag on a message it delivers a second time: it is
    the only direct evidence that a redelivery happened.
 2. **Duplicate drill** (deterministic) — take the wire JSON of one delivered
-   message (its envelope, rebuilt from the row) and **publish it 3 times**
-   to `listings.direct` / `listings.messages` with the management API.
+   message (the body peeked in Step 3a, or its envelope rebuilt from the row)
+   and **publish it 3 times** to `listings.direct` / `listings.messages` with
+   the management API (Bruno folder `Step 7 - Duplicates (bonus)`).
    → The broker cannot tell a duplicate from a new message; only your
    upsert by `messageId` keeps the table at one row.
 3. **Crash drill** — publish a **burst** of envelopes (a loop over the
-   management API, [`docs/verification.md` §11](docs/verification.md)) and
+   management API, [`docs/verification.md` §7](docs/verification.md)) and
    **kill** the API during the burst
    (`docker compose kill listings-api`), then start it again.
    → Messages handed to the consumer but not yet acknowledged go back to the
@@ -960,8 +963,8 @@ sequenceDiagram
 
 ### Expected behavior
 
-- **Duplicate drill**: `SELECT count(*) FROM message WHERE message_id = '<id>'`
-  → **1**, `status = DELIVERED`, however many times the envelope is published.
+- **Duplicate drill**: **one** row for that `message_id`, `status =
+  DELIVERED`, however many times the envelope is published.
 - **Crash drill**: every envelope of the burst has **exactly one** row; at
   least one `redelivered=true` line in the logs, for a `messageId` that still
   has one row.
@@ -977,8 +980,8 @@ sequenceDiagram
 
 ### Verify
 
-- [ ] [`docs/verification.md` §11](docs/verification.md) (duplicate drill, then crash drill): every result matches *Expected behavior*
-- [ ] Crash drill: `docker compose logs listings-api | grep -c "redelivered=true"` → **≥ 1** (else retry with a larger burst)
+- [ ] Bruno, folder `Step 7 - Duplicates (bonus)`: every test is green
+- [ ] Crash drill ([`docs/verification.md` §7](docs/verification.md)): `docker compose logs listings-api | grep -c "redelivered=true"` → **≥ 1** (else retry with a larger burst), and the duplicate query in Adminer returns **0 rows**
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -1062,7 +1065,7 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §12a](docs/verification.md): broker down → **202** with `"status":"PENDING"` (a **fresh UUID**), and the row is `PENDING` in Postgres, **not** in the broker
+- [ ] Bruno, folder `Step 8a - Outbox PENDING (bonus)`, broker stopped ([`docs/verification.md` §8](docs/verification.md)): every test is green (**202** with `"status":"PENDING"`, a **fresh UUID**, the row `PENDING` in Postgres, **not** in the broker)
 - [ ] **No 503** in `docker compose logs listings-api | grep -i 503` during the drill (`MessageService` returns PENDING instead of rethrowing)
 
 <details>
@@ -1149,12 +1152,12 @@ sequenceDiagram
 | 8.3 | **The poller**: a `@Scheduled` method fires **every `interval-ms`** (default **5000** ms); for **each** `PENDING` row, **claims** it atomically (`UPDATE … WHERE status = 'PENDING'` — **before** the `convertAndSend`), **then** publishes to `listings.messages` | the **order is claim → publish**, not publish → claim. If you publish first, **two instances** on the **same** `PENDING` row both publish (the **race** is lost in the **air**, not in the DB) |
 | 8.4 | **Recovery**: broker down → **3** calls → **3** `PENDING` rows. `docker compose start rabbitmq` → within ~5 s, **3** rows become **`SENT`** (the broker's `ready` is **+3**), then **`DELIVERED`** (the Step 4 consumer drains them — **unchanged**); **no re-publish** of an already-SENT row (the `WHERE status = 'PENDING'` is the **guard**) | the **count of `PENDING` rows** is exactly the **number of failures** (the **poller never claims SENT**) |
 | 8.5 | **Idempotency** (Step 4 still applies): a redelivered row (the broker dropped the ack — classic) — the **consumer** (Step 4) **upserts** by `message_id` → **no duplicate row** | **`SELECT count(*) FROM message WHERE message_id = '<id>'` = 1**, regardless of how many times it was redelivered |
-| 8.6 | **Multi-instance** (run **two** `listings-api` instances simultaneously — [`docs/verification.md` §12b](docs/verification.md), optional block — both with the **same** DB → both will have their **own** **pollers** on the **same** `PENDING` rows): exactly **one** of them publishes per row | **`count(*) = 1`** per `message_id` (no double-publish). The **`UPDATE … WHERE status = 'PENDING'`** is the **atomic claim** — the **loser** gets **0 rows affected** → skips the publish. This is **the entire reason** the **UPDATE is BEFORE the `convertAndSend`** |
+| 8.6 | **Multi-instance** (run **two** `listings-api` instances simultaneously — [`docs/verification.md` §8](docs/verification.md), optional block — both with the **same** DB → both will have their **own** **pollers** on the **same** `PENDING` rows): exactly **one** of them publishes per row | **`count(*) = 1`** per `message_id` (no double-publish). The **`UPDATE … WHERE status = 'PENDING'`** is the **atomic claim** — the **loser** gets **0 rows affected** → skips the publish. This is **the entire reason** the **UPDATE is BEFORE the `convertAndSend`** |
 
 ### Verify
 
-- [ ] [`docs/verification.md` §12b](docs/verification.md) (broker up → poller → SENT → DELIVERED): every result matches *Expected behavior*
-- [ ] `psql SELECT message_id, status, sent_at, delivered_at FROM message ORDER BY sent_at DESC LIMIT 5` → the rows from the PENDING phase are now `DELIVERED` (the **full chain PENDING → SENT → DELIVERED** in the same table)
+- [ ] Bruno, folder `Step 8b - Outbox drained (bonus)`, broker started again: every test is green
+- [ ] Adminer, table `message` sorted by `sent_at` descending: the rows from the PENDING phase are now `DELIVERED`, with `delivered_at` set (the **full chain PENDING → SENT → DELIVERED** in the same table)
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -1177,8 +1180,9 @@ sequenceDiagram
 .messaging` package) **boots cleanly from a clean checkout**: both repos
 `git clone`'d, the broker `docker compose up`'d, the app built with
 `mvn clean package`, the app `docker compose up`'d. The **decision log** is
-**committed** in the TP1 README. The **evaluator can** `curl` a `202 SENT`,
-`psql` a `DELIVERED` row, and **trust** the output.
+**committed** in the TP1 README. The **evaluator can** send a `202 SENT`
+from the Bruno collection, read a `DELIVERED` row in Adminer, and **trust**
+the output.
 
 **Why this step** — The evaluator rebuilds your work from the repositories,
 not from your laptop. This step proves it starts from a clean checkout and
@@ -1222,9 +1226,9 @@ that you can explain each decision.
 
 - [ ] `cd "$TP1_DIR" && docker compose up -d --build` → `docker compose ps` shows **`listings-api`** + **`listings-postgres`** both healthy
 - [ ] `cd "$MSG_DIR" && docker compose up -d` → `docker compose ps` shows **`rabbitmq`** healthy
-- [ ] `curl -fsS http://localhost:8080/actuator/health` → **200** (the **app** is up and connected to **both** Postgres and RabbitMQ)
-- [ ] **One buyer `POST`** → **202** with `"status":"SENT"`
-- [ ] **One consumer drain** → `psql SELECT status FROM message WHERE message_id='<that-uuid>'` → **`DELIVERED`**; the **buyer's** and the **seller's** `GET /listings/{id}/messages` return the **2 turns** (the buyer's opening + the seller's reply)
+- [ ] Bruno, `Setup - accounts and listing`, then `Step 1 - Broker and app`: every test is green (the **app** is up and connected to **both** Postgres and RabbitMQ)
+- [ ] Bruno, folder `Step 4 - Consume and reply`: every test is green (**one buyer `POST`** → **202**, the row **`DELIVERED`**, the **buyer's** `GET` returns the **2 turns**: the buyer's opening + the seller's reply)
+- [ ] Adminer, table `message`: the rows of the conversation are **`DELIVERED`**
 - [ ] **`mvn clean verify`** in the TP1 repo → **BUILD SUCCESS** (the TP1 smoke test + **your** messaging smoke test **both pass**)
 - [ ] **The decision log is in the TP1 repo's `README.md`** (5–6 short paragraphs of *why*)
 - [ ] **No secrets** in either repo: the broker credential is **in** the `messaging/docker-compose.yml` **and** the TP1's `application.yml` reads `RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:listings}` (**demo** value `listings`, **overridable** by env var); **no** real password in either **compose** or **application.yml**
@@ -1264,7 +1268,7 @@ that you can explain each decision.
 | Item | Detail |
 |---|---|
 | **The TP1 repo** (the Spring Boot app) | `+1 dep` (`spring-boot-starter-amqp`, **no** version — Appendix A); `+` the `spring.rabbitmq` block in `application.yml`; `+` the **base compose** `RABBITMQ_HOST` + `RABBITMQ_PORT` env; `+` the `com.app.listings.messaging` package (`RabbitConfig`, `MessageEntity`, `MessageRepository`, `MessageService`, `MessageController`, `MessageListener`, **Step 6**: `BrokerUnavailableException` + a **`@ExceptionHandler`** in TP1's `GlobalExceptionHandler`, **Step 7–8** optional: `MessageOutbox` + the `@EnableScheduling` config + `listings.messaging.outbox.interval-ms` key); Liquibase `v1.2-messages.yaml` + include in the changelog master; `README.md` updated with the **decision log** |
-| **This repo** (`messaging/`) | `exercise.md` (this file), `README.md` (operational), `docker-compose.yml` (the RabbitMQ broker), `docs/verification.md` (the copy-paste `curl`s + `psql`). **No Java in this repo** — the **TP1 repo** is the only place code is committed (single owner, one repo per artifact) |
+| **This repo** (`messaging/`) | `exercise.md` (this file), `README.md` (operational), `docker-compose.yml` (the RabbitMQ broker), `bruno/` (the verification requests), `docs/verification.md` (start / stop, the folder of each step, the shell steps between folders). **No Java in this repo** — the **TP1 repo** is the only place code is committed (single owner, one repo per artifact) |
 | **`mvn clean verify`** in the TP1 repo | **Green** |
 | **Oral** | 10 min + 5 min Q&A |
 
@@ -1298,7 +1302,7 @@ the **reference** for *what* the additions are and *why*.
 
 ---
 
-## Appendix B — RabbitMQ management API endpoints (used in `docs/verification.md`)
+## Appendix B — RabbitMQ management API endpoints (used by the Bruno collection)
 
 All with **Basic auth** `listings:listings` (the **`guest`** account is **not
 available** — see the compose file). The default vhost `/` is written `%2F`
@@ -1335,7 +1339,7 @@ in the paths.
 - **A second `application.yml`** in the `messaging/` repo — the **app** reads
   its configuration from the **TP1 repo** (one owner per fact, §6.9 editorial).
 - **No Java in this repo** — `messaging/` ships the **statement**, the
-  **broker compose**, and the **verification `curl`s**; the **java** lives
+  **broker compose**, and the **verification** (Bruno collection); the **java** lives
   in the **TP1 repo** (the Spring Boot app, the other repo).
 
 ---

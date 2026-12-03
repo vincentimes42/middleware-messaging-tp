@@ -1,0 +1,47 @@
+meta {
+  name: Re-publish the same envelope
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{mgmtUrl}}/exchanges/%2F/listings.direct/publish
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  // the exact wire body captured in Step 3a, or the same fields read from the thread
+  const env = bru.getVar("wireEnvelope") ? JSON.parse(bru.getVar("wireEnvelope")) : null;
+
+  const r = JSON.parse(bru.getVar("askRow") || "{}");
+  const e = env || { messageId: r.messageId, listingId: r.listingId, fromUserId: r.fromUserId,
+    toUserId: r.toUserId, inReplyToMessageId: r.inReplyToMessageId ?? r.inReplyTo ?? null,
+    body: r.body, sentAt: r.sentAt };
+  bru.setVar("dupId", e.messageId);
+
+  req.setBody({
+    properties: { delivery_mode: 2 },  // persistent
+    routing_key: "listings.messages",
+    payload: JSON.stringify(e),
+    payload_encoding: "string"
+  });
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("routed to a queue", function () {
+    expect(res.body.routed).to.equal(true);
+  });
+}

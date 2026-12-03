@@ -1,0 +1,21 @@
+meta {
+  name: Bob's thread before
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  bru.setVar("turnsBefore", res.body.length);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

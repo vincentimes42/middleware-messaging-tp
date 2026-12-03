@@ -1,0 +1,25 @@
+meta {
+  name: Carol - 200 empty
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{carol}}
+  password: {{password}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("no turn: not her conversation", function () {
+    expect(res.body).to.eql([]);
+  });
+}

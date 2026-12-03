@@ -1,0 +1,31 @@
+meta {
+  name: Bob asks - 202 SENT
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "Is this still available?"}
+}
+
+script:post-response {
+  bru.setVar("messageId", res.body.messageId);
+}
+
+tests {
+  test("status code 202", function () {
+    expect(res.status).to.equal(202);
+  });
+  test("status SENT", function () {
+    expect(res.body.status).to.equal("SENT");
+  });
+  test("messageId is a UUID", function () {
+    expect(res.body.messageId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  });
+}

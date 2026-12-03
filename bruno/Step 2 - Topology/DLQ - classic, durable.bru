@@ -1,0 +1,29 @@
+meta {
+  name: DLQ - classic, durable
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{mgmtUrl}}/queues/%2F/listings.messages.dlq
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("type classic, durable", function () {
+    expect(res.body.type).to.equal("classic");
+    expect(res.body.durable).to.equal(true);
+  });
+  test("no consumer", function () {
+    expect(res.body.consumers).to.equal(0);
+  });
+}

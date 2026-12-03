@@ -1,0 +1,17 @@
+meta {
+  name: Read a listing - 200
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200: 6.3", function () {
+    expect(res.status).to.equal(200);
+  });
+}

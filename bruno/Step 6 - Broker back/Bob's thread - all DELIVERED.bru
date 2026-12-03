@@ -1,0 +1,20 @@
+meta {
+  name: Bob's thread - all DELIVERED
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("no row left SENT", function () {
+    expect(res.body.filter((m) => m.status !== "DELIVERED")).to.eql([]);
+  });
+}

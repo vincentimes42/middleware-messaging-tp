@@ -1,0 +1,27 @@
+meta {
+  name: One row, DELIVERED
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // the consumer needs a moment
+  await bru.sleep(2000);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("one row for that messageId, DELIVERED", function () {
+    const rows = res.body.filter((m) => m.messageId === bru.getVar("dupId"));
+    expect(rows.length).to.equal(1);
+    expect(rows[0].status).to.equal("DELIVERED");
+  });
+}

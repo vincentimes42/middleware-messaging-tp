@@ -1,0 +1,32 @@
+meta {
+  name: Bob reads - DELIVERED
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // the consumer needs a moment
+  await bru.sleep(2000);
+}
+
+script:post-response {
+  const r = res.body.find((m) => m.messageId === bru.getVar("askId"));
+  if (r) bru.setVar("askRow", JSON.stringify(r));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("his question is DELIVERED", function () {
+    const row = res.body.find((m) => m.messageId === bru.getVar("askId"));
+    expect(row, "no row with messageId " + bru.getVar("askId")).to.exist;
+    expect(row.status).to.equal("DELIVERED");
+  });
+}
