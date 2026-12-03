@@ -1,0 +1,36 @@
+meta {
+  name: Main queue - quorum with its arguments
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{mgmtUrl}}/queues/%2F/listings.messages
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("type quorum, durable", function () {
+    expect(res.body.type).to.equal("quorum");
+    expect(res.body.durable).to.equal(true);
+  });
+  test("x-delivery-limit 3", function () {
+    expect(res.body.arguments["x-delivery-limit"]).to.equal(3);
+  });
+  test("dead-letter to listings.messages.dlx, key listings.messages.dlq", function () {
+    expect(res.body.arguments["x-dead-letter-exchange"]).to.equal("listings.messages.dlx");
+    expect(res.body.arguments["x-dead-letter-routing-key"]).to.equal("listings.messages.dlq");
+  });
+  test("no consumer yet (Steps 2 and 3a)", function () {
+    expect(res.body.consumers).to.equal(0);
+  });
+}

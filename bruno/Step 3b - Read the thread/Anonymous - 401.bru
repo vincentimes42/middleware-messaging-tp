@@ -1,0 +1,17 @@
+meta {
+  name: Anonymous - 401
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}

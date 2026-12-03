@@ -1,0 +1,26 @@
+meta {
+  name: Alice - the whole thread
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{alice}}
+  password: {{password}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("contains bob's question", function () {
+    const row = res.body.find((m) => m.messageId === bru.getVar("messageId"));
+    expect(row, "no row with messageId " + bru.getVar("messageId")).to.exist;
+  });
+}

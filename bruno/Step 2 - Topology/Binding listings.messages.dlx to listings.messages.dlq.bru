@@ -1,0 +1,25 @@
+meta {
+  name: Binding listings.messages.dlx to listings.messages.dlq
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{mgmtUrl}}/exchanges/%2F/listings.messages.dlx/bindings/source
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("routing key listings.messages.dlq to queue listings.messages.dlq", function () {
+    expect(res.body.some((b) => b.destination === "listings.messages.dlq" && b.routing_key === "listings.messages.dlq")).to.equal(true);
+  });
+}

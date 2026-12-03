@@ -1,0 +1,17 @@
+meta {
+  name: Health - 503
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 503: 6.4: a dependency is down", function () {
+    expect(res.status).to.equal(503);
+  });
+}

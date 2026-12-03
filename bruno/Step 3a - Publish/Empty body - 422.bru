@@ -1,0 +1,27 @@
+meta {
+  name: Empty body - 422
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": ""}
+}
+
+tests {
+  test("status code 422", function () {
+    expect(res.status).to.equal(422);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+  test("fields names body", function () {
+    expect(res.body.fields).to.have.property("body");
+  });
+}

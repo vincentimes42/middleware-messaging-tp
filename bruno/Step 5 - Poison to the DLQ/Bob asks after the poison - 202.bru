@@ -1,0 +1,25 @@
+meta {
+  name: Bob asks after the poison - 202
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "after the poison"}
+}
+
+script:post-response {
+  bru.setVar("afterPoisonId", res.body.messageId);
+}
+
+tests {
+  test("status code 202", function () {
+    expect(res.status).to.equal(202);
+  });
+}

@@ -1,0 +1,42 @@
+meta {
+  name: 4 Publish backlog 2
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{mgmtUrl}}/exchanges/%2F/listings.direct/publish
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const t = JSON.parse(bru.getVar("backlogTemplate"));
+  const e = { messageId: bru.getVar("backlog2"), ...t, inReplyToMessageId: null,
+    body: "backlog 2", sentAt: new Date().toISOString() };
+
+  req.setBody({
+    properties: { delivery_mode: 2 },  // persistent
+    routing_key: "listings.messages",
+    payload: JSON.stringify(e),
+    payload_encoding: "string"
+  });
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("routed to a queue", function () {
+    expect(res.body.routed).to.equal(true);
+  });
+}

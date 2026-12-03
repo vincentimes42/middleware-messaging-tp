@@ -1,0 +1,24 @@
+meta {
+  name: 7 Backlog delivered
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("both backlog messages DELIVERED", function () {
+    ["backlog1", "backlog2"].forEach((v) => {
+      const r = res.body.find((m) => m.messageId === bru.getVar(v));
+      expect(r, v).to.exist;
+      expect(r.status).to.equal("DELIVERED");
+    });
+  });
+}

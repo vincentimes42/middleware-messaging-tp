@@ -1,0 +1,26 @@
+meta {
+  name: DLQ before
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{mgmtUrl}}/queues/%2F/listings.messages.dlq
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+script:post-response {
+  bru.setVar("dlqBefore", res.body.messages_ready);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

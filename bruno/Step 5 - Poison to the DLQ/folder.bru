@@ -1,0 +1,11 @@
+meta {
+  name: Step 5 - Poison to the DLQ
+  seq: 7
+}
+
+docs {
+  Step 5: a body that cannot be read goes to the DLQ at once (`x-death`
+  reason `rejected`), and the queue is not stuck. Run `Setup - accounts and
+  listing` first. To empty the DLQ after reading it: management UI, queue
+  `listings.messages.dlq`, *Purge*.
+}

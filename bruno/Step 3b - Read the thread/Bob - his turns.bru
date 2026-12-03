@@ -1,0 +1,29 @@
+meta {
+  name: Bob - his turns
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  bru.setVar("bobThread", JSON.stringify(res.body));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("contains his question", function () {
+    const row = res.body.find((m) => m.messageId === bru.getVar("messageId"));
+    expect(row, "no row with messageId " + bru.getVar("messageId")).to.exist;
+  });
+  test("ascending sentAt", function () {
+    const t = res.body.map((m) => m.sentAt);
+    expect(t).to.eql([...t].sort());
+  });
+}

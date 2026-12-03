@@ -1,0 +1,26 @@
+meta {
+  name: Exchange listings.messages.dlx
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{mgmtUrl}}/exchanges/%2F/listings.messages.dlx
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("type direct, durable", function () {
+    expect(res.body.type).to.equal("direct");
+    expect(res.body.durable).to.equal(true);
+  });
+}

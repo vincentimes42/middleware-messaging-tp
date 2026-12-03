@@ -1,0 +1,38 @@
+meta {
+  name: Publish a poison
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{mgmtUrl}}/exchanges/%2F/listings.direct/publish
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  req.setBody({
+    properties: { delivery_mode: 2 },  // persistent
+    routing_key: "listings.messages",
+    payload: '{"oops":true}',
+    payload_encoding: "string"
+  });
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("routed to a queue", function () {
+    expect(res.body.routed).to.equal(true);
+  });
+}

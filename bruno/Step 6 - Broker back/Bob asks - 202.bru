@@ -1,0 +1,24 @@
+meta {
+  name: Bob asks - 202
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "back?"}
+}
+
+tests {
+  test("status code 202: 6.5", function () {
+    expect(res.status).to.equal(202);
+  });
+  test("status SENT", function () {
+    expect(res.body.status).to.equal("SENT");
+  });
+}

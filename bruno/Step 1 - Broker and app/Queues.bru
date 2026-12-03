@@ -1,0 +1,25 @@
+meta {
+  name: Queues
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{mgmtUrl}}/queues
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a list (empty before Step 2)", function () {
+    expect(res.body).to.be.an("array");
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Bob asks - 202
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "Is the price negotiable?"}
+}
+
+script:post-response {
+  bru.setVar("askId", res.body.messageId);
+}
+
+tests {
+  test("status code 202", function () {
+    expect(res.status).to.equal(202);
+  });
+}

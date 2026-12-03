@@ -1,0 +1,11 @@
+meta {
+  name: Step 2 - Topology
+  seq: 3
+}
+
+docs {
+  Step 2: the topology declared by the app. Spring AMQP connects lazily: the
+  first request (health) opens the connection, and RabbitAdmin declares the
+  topology on it. Durability: restart the broker (docs/verification.md §4),
+  then run the folder again.
+}

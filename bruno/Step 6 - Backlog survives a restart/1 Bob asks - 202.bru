@@ -1,0 +1,25 @@
+meta {
+  name: 1 Bob asks - 202
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/messages
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"body": "Before the backlog"}
+}
+
+script:post-response {
+  bru.setVar("backlogSeed", res.body.messageId);
+}
+
+tests {
+  test("status code 202", function () {
+    expect(res.status).to.equal(202);
+  });
+}

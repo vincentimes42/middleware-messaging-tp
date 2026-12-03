@@ -1,0 +1,24 @@
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: {{bob}}
+  password: {{password}}
+}
+
+docs {
+  # Messaging TP - verification requests
+
+  Every request authenticates as bob, the buyer (HTTP Basic), unless it says
+  otherwise: alice is the seller, carol a non-participant, and the management
+  API of RabbitMQ uses `listings` / `listings`.
+  1. Select the environment `local` (top right).
+  2. Run the folder `Setup - accounts and listing` once per fresh database:
+     it creates the accounts and alice's listing (`listingId`).
+  3. Run the folder of the step you are verifying: every test must be green.
+     The folders of Step 6 and Step 8 are run between shell steps (broker
+     stopped, then started): docs/verification.md says when.
+  Some requests wait a few seconds before sending: the management counters
+  are refreshed every ~5 s.
+}

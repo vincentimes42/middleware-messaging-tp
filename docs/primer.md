@@ -62,4 +62,4 @@ levels that fit this TP are:
   registered. That is it.
 
 The **Verify** section of each step is the contract. It is verified
-manually with `curl`, `psql`, and the management UI — not by a test.
+manually with the Bruno collection, Adminer, and the management UI — not by a test.

@@ -1,0 +1,33 @@
+meta {
+  name: Main queue - one consumer
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{mgmtUrl}}/queues/%2F/listings.messages
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{mqUser}}
+  password: {{mqPassword}}
+}
+
+script:pre-request {
+  // the management counters are refreshed every ~5 s
+  await bru.sleep(10000);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("one consumer", function () {
+    expect(res.body.consumers).to.equal(1);
+  });
+  test("drained", function () {
+    expect(res.body.messages_ready).to.equal(0);
+  });
+}
