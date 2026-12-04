@@ -13,8 +13,8 @@ the crash drill of Step 7.
 > the Bruno folder `Setup - accounts and listing`.
 
 ```bash
-export TP1_DIR="/path/to/your-tp1-repo"        # the Spring Boot app repo
-export MSG_DIR="/path/to/messaging-repo"       # this repo
+export TP1_DIR="/path/to/middleware-listings-tp"  # the Spring Boot app repo
+export MSG_DIR="/path/to/middleware-messaging-tp" # this repo
 ```
 
 ## 1) Ports
@@ -134,7 +134,7 @@ time:
 The duplicate drill is the folder `Step 7 - Duplicates (bonus)`. The crash
 drill publishes a burst of valid envelopes while the API is killed: the
 burst runs **during** a shell command, which Bruno cannot do, so this block
-calls the management API with `curl` (exception of the editorial rule).
+calls the management API with `curl`.
 
 Read the ids of bob and alice in Adminer, table `app_user`, then:
 

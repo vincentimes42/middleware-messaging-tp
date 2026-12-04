@@ -15,7 +15,7 @@ Two repos are involved:
 ## Prerequisites
 
 - **TP1 is done and green** (register, CRUD, ownership, `?version=V1|V2`).
-- Linux or WSL2, Bash terminal ([details](../springboot/README.md#operating-system-and-shell)).
+- Linux or WSL2, Bash terminal ([details](../middleware-listings-tp/README.md#operating-system-and-shell)).
 - Docker + Docker Compose (`docker compose version`).
 - JDK 27 + Maven 3.9+ (already installed for TP1).
 - **Ports free on the host:** `8080` (API, unchanged) · `5435` (Postgres) ·
@@ -70,8 +70,8 @@ spring:
 > terminal so the commands below do not need hard-coded paths:
 >
 > ```bash
-> export TP1_DIR="/path/to/your/tps-1-repo"     # the Spring Boot app repo
-> export MSG_DIR="/path/to/messaging-repo"      # this messaging repo
+> export TP1_DIR="/path/to/middleware-listings-tp"  # the Spring Boot app repo
+> export MSG_DIR="/path/to/middleware-messaging-tp" # this messaging repo
 > ```
 
 ### 1) Start RabbitMQ first
@@ -149,7 +149,7 @@ The full pedagogical statement is in [`exercise.md`](exercise.md).
 ## Tree
 
 ```
-messaging/
+middleware-messaging-tp/
 ├── README.md
 ├── exercise.md
 ├── docker-compose.yml
@@ -158,7 +158,7 @@ messaging/
     ├── primer.md
     └── verification.md    # start / stop, folder of each step, shell steps, crash drill
 
-springboot/  (your TP1 repo — you add the messaging package here)
+middleware-listings-tp/  (your TP1 repo — you add the messaging package here)
 ├── pom.xml                              # + spring-boot-starter-amqp
 ├── src/main/resources/application.yml   # + spring.rabbitmq block
 ├── src/main/resources/db/changelog/v1.2-messages.yaml   # [Step 3a, 4: a 2nd change set] + include in the master

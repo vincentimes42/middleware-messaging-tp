@@ -26,7 +26,7 @@ definition of done: one folder of the **Bruno** collection of this repo
 plus the few checks the contract cannot show (the `message` table in
 **Adminer**, a log line, a `grep` of your Java). Java tests are optional and not part of the deliverable. The
 **code** lives in **your Spring Boot (TP1) repo** (a new
-`com.app.listings.messaging` package); **this repo** (`messaging/`) only owns
+`com.app.listings.messaging` package); **this repo** (`middleware-messaging-tp/`) only owns
 the statement, the broker compose, and the verification (Bruno collection,
 [`docs/verification.md`](docs/verification.md)).
 
@@ -1191,7 +1191,7 @@ that you can explain each decision.
 ### Build it
 
 1. **From a fresh clone**, **`git pull`** (or check out your last commit) of
-   **both** repos (the TP1 repo **and** this `messaging/` repo).
+   **both** repos (the TP1 repo **and** this `middleware-messaging-tp/` repo).
    → It proves nothing depends on a local, uncommitted file.
 
 2. **Start** the **broker first**, then **build** the app (TP1 repo) with
@@ -1215,7 +1215,7 @@ that you can explain each decision.
    log is the oral-prep** — it **is** the evaluator's "why" answer bank.
    → The code shows *what* you did; only the log shows *why*.
 
-5. **Push** both repos to their remotes (the TP1 repo and this `messaging/`
+5. **Push** both repos to their remotes (the TP1 repo and this `middleware-messaging-tp/`
    repo). **Do NOT** commit: broker credentials (beyond the **demo**
    `listings`), a `.env` file, a **raw log line** with a buyer's message body,
    **or** a hard-coded **real** password.
@@ -1231,7 +1231,7 @@ that you can explain each decision.
 - [ ] Adminer, table `message`: the rows of the conversation are **`DELIVERED`**
 - [ ] **`mvn clean verify`** in the TP1 repo → **BUILD SUCCESS** (the TP1 smoke test + **your** messaging smoke test **both pass**)
 - [ ] **The decision log is in the TP1 repo's `README.md`** (5–6 short paragraphs of *why*)
-- [ ] **No secrets** in either repo: the broker credential is **in** the `messaging/docker-compose.yml` **and** the TP1's `application.yml` reads `RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:listings}` (**demo** value `listings`, **overridable** by env var); **no** real password in either **compose** or **application.yml**
+- [ ] **No secrets** in either repo: the broker credential is **in** the `middleware-messaging-tp/docker-compose.yml` **and** the TP1's `application.yml` reads `RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:listings}` (**demo** value `listings`, **overridable** by env var); **no** real password in either **compose** or **application.yml**
 - [ ] **`git status`** in **both** repos → **clean** (no uncommitted changes, no tracked secret files)
 - [ ] **`git log --oneline -10`** in **both** repos → the commits are **intentional** (message is **specific**, e.g. "add messaging module: producer + consumer + DLX/DLQ" — not "stuff")
 
@@ -1268,7 +1268,7 @@ that you can explain each decision.
 | Item | Detail |
 |---|---|
 | **The TP1 repo** (the Spring Boot app) | `+1 dep` (`spring-boot-starter-amqp`, **no** version — Appendix A); `+` the `spring.rabbitmq` block in `application.yml`; `+` the **base compose** `RABBITMQ_HOST` + `RABBITMQ_PORT` env; `+` the `com.app.listings.messaging` package (`RabbitConfig`, `MessageEntity`, `MessageRepository`, `MessageService`, `MessageController`, `MessageListener`, **Step 6**: `BrokerUnavailableException` + a **`@ExceptionHandler`** in TP1's `GlobalExceptionHandler`, **Step 7–8** optional: `MessageOutbox` + the `@EnableScheduling` config + `listings.messaging.outbox.interval-ms` key); Liquibase `v1.2-messages.yaml` + include in the changelog master; `README.md` updated with the **decision log** |
-| **This repo** (`messaging/`) | `exercise.md` (this file), `README.md` (operational), `docker-compose.yml` (the RabbitMQ broker), `bruno/` (the verification requests), `docs/verification.md` (start / stop, the folder of each step, the shell steps between folders). **No Java in this repo** — the **TP1 repo** is the only place code is committed (single owner, one repo per artifact) |
+| **This repo** (`middleware-messaging-tp/`) | `exercise.md` (this file), `README.md` (operational), `docker-compose.yml` (the RabbitMQ broker), `bruno/` (the verification requests), `docs/verification.md` (start / stop, the folder of each step, the shell steps between folders). **No Java in this repo** — the **TP1 repo** is the only place code is committed (single owner, one repo per artifact) |
 | **`mvn clean verify`** in the TP1 repo | **Green** |
 | **Oral** | 10 min + 5 min Q&A |
 
@@ -1336,9 +1336,9 @@ in the paths.
   right place, and it is a **demo** value; **not** in `application.yml`).
 - **Buyer / seller `message.body`** — even in a **log line** — the **TP1
   privacy** rule applies.
-- **A second `application.yml`** in the `messaging/` repo — the **app** reads
-  its configuration from the **TP1 repo** (one owner per fact, §6.9 editorial).
-- **No Java in this repo** — `messaging/` ships the **statement**, the
+- **A second `application.yml`** in the `middleware-messaging-tp/` repo — the **app** reads
+  its configuration from the **TP1 repo** (one owner per fact).
+- **No Java in this repo** — `middleware-messaging-tp/` ships the **statement**, the
   **broker compose**, and the **verification** (Bruno collection); the **java** lives
   in the **TP1 repo** (the Spring Boot app, the other repo).
 
