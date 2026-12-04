@@ -1337,7 +1337,7 @@ in the paths.
 - **Buyer / seller `message.body`** — even in a **log line** — the **TP1
   privacy** rule applies.
 - **A second `application.yml`** in the `messaging/` repo — the **app** reads
-  its configuration from the **TP1 repo** (one owner per fact, §6.9 editorial).
+  its configuration from the **TP1 repo** (one owner per fact).
 - **No Java in this repo** — `messaging/` ships the **statement**, the
   **broker compose**, and the **verification** (Bruno collection); the **java** lives
   in the **TP1 repo** (the Spring Boot app, the other repo).

@@ -134,7 +134,7 @@ time:
 The duplicate drill is the folder `Step 7 - Duplicates (bonus)`. The crash
 drill publishes a burst of valid envelopes while the API is killed: the
 burst runs **during** a shell command, which Bruno cannot do, so this block
-calls the management API with `curl` (exception of the editorial rule).
+calls the management API with `curl`.
 
 Read the ids of bob and alice in Adminer, table `app_user`, then:
 
