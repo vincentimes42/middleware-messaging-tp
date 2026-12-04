@@ -13,8 +13,8 @@ the crash drill of Step 7.
 > the Bruno folder `Setup - accounts and listing`.
 
 ```bash
-export TP1_DIR="/path/to/your-tp1-repo"        # the Spring Boot app repo
-export MSG_DIR="/path/to/messaging-repo"       # this repo
+export TP1_DIR="/path/to/middleware-listings-tp"  # the Spring Boot app repo
+export MSG_DIR="/path/to/middleware-messaging-tp" # this repo
 ```
 
 ## 1) Ports
